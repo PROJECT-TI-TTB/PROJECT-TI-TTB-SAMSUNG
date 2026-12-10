@@ -1,0 +1,1106 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SAMSUNG STORE — Sales & Inventory System</title>
+  <!-- Tailwind CSS CDN for clean One UI styling -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Lucide Icons CDN -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@300;400;500;600;700;800&display=swap');
+    body {
+      font-family: 'Noto Sans Thai', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: #F4F6F9;
+      color: #0F172A;
+    }
+    .tabular-nums {
+      font-variant-numeric: tabular-nums;
+    }
+    /* Custom subtle scrollbar */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #F1F5F9; border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb { background: #CBD5E1; border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #94A3B8; }
+  </style>
+</head>
+<body class="min-h-screen">
+
+  <!-- ==================== 1. LOGIN SCREEN (MANDATORY EVERY TIME ON PAGE LOAD) ==================== -->
+  <div id="loginScreen" class="flex min-h-screen items-center justify-center bg-[#F4F6F9] p-4">
+    <div class="w-full max-w-md overflow-hidden rounded-[28px] bg-white shadow-xl shadow-slate-200/80 border border-slate-100">
+      <div class="bg-gradient-to-br from-[#0F1E7A] via-[#1428A0] to-[#0381FE] px-8 py-9 text-white">
+        <div class="inline-flex items-center gap-2 rounded-full bg-white/15 px-3 py-1 text-xs font-semibold tracking-wide backdrop-blur-sm">
+          <i data-lucide="store" class="h-3.5 w-3.5"></i>
+          <span>SAMSUNG EXPERIENCE STORE</span>
+        </div>
+        <h1 class="mt-4 text-2xl font-extrabold tracking-tight">ระบบจัดการยอดขายและสต๊อก</h1>
+        <p class="mt-1 text-sm text-blue-100">กรุณากรอกไอดีและรหัสผ่านทุกครั้งที่เปิดเข้าใช้งาน</p>
+      </div>
+
+      <form id="loginForm" class="space-y-5 p-8">
+        <div id="loginError" class="hidden rounded-2xl border border-red-200 bg-red-50 px-4 py-3 text-sm font-semibold text-red-600">
+          ID หรือ Password ไม่ถูกต้อง กรุณาลองใหม่อีกครั้ง
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold uppercase tracking-wider text-slate-500">
+            ไอดีเข้าระบบ (STAFF ID)
+          </label>
+          <div class="relative mt-1.5">
+            <i data-lucide="user" class="pointer-events-none absolute left-3.5 top-3.5 h-5 w-5 text-slate-400"></i>
+            <input
+              id="loginId"
+              type="text"
+              inputmode="numeric"
+              placeholder="กรอกไอดีเข้าระบบ"
+              required
+              autocomplete="off"
+              class="w-full rounded-2xl border border-slate-200 bg-[#F6F7F9] py-3 pl-11 pr-4 text-slate-900 font-medium transition focus:border-[#0381FE] focus:bg-white focus:outline-none"
+            />
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold uppercase tracking-wider text-slate-500">
+            รหัสผ่าน (PASSWORD)
+          </label>
+          <div class="relative mt-1.5">
+            <i data-lucide="lock" class="pointer-events-none absolute left-3.5 top-3.5 h-5 w-5 text-slate-400"></i>
+            <input
+              id="loginPassword"
+              type="password"
+              placeholder="กรอกรหัสผ่าน"
+              required
+              autocomplete="new-password"
+              class="w-full rounded-2xl border border-slate-200 bg-[#F6F7F9] py-3 pl-11 pr-4 text-slate-900 font-medium transition focus:border-[#0381FE] focus:bg-white focus:outline-none"
+            />
+          </div>
+        </div>
+
+        <button
+          type="submit"
+          class="flex w-full items-center justify-center gap-2 rounded-full bg-[#1428A0] py-3.5 font-bold text-white shadow-md shadow-blue-900/20 transition hover:bg-[#0F1E7A] active:scale-[0.99]"
+        >
+          <span>เข้าสู่ระบบร้าน</span>
+          <i data-lucide="arrow-right" class="h-4 w-4"></i>
+        </button>
+
+        <div class="flex items-center justify-center gap-1.5 pt-1 text-xs text-slate-400">
+          <i data-lucide="shield-check" class="h-4 w-4 text-[#0381FE]"></i>
+          <span>บังคับกรอกรหัสผ่านทุกครั้งที่เปิดหน้าเว็บใหม่</span>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== 2. MAIN DASHBOARD SCREEN ==================== -->
+  <div id="dashboardScreen" class="hidden min-h-screen bg-[#F4F6F9] pb-14">
+    <!-- Top Bar -->
+    <header class="sticky top-0 z-20 border-b border-slate-200/80 bg-white/95 backdrop-blur-md">
+      <div class="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-4 px-6 py-4">
+        <div class="flex items-center gap-3.5">
+          <div class="flex h-11 w-11 items-center justify-center rounded-2xl bg-[#1428A0] text-lg font-black tracking-wider text-white shadow-sm">
+            S
+          </div>
+          <div>
+            <div class="flex items-center gap-2">
+              <h1 class="text-lg font-extrabold tracking-tight text-slate-900">SAMSUNG STORE</h1>
+              <span class="rounded-full bg-blue-50 px-2.5 py-0.5 text-[11px] font-bold text-[#1428A0]">
+                SALES & INVENTORY
+              </span>
+            </div>
+            <p class="flex items-center gap-1.5 text-xs text-slate-500">
+              <i data-lucide="calendar-days" class="h-3.5 w-3.5 text-[#0381FE]"></i>
+              <span>วันที่เลือกบนปฏิทิน:</span>
+              <strong id="headerSelectedDate" class="text-[#1428A0]">2026-12-10</strong>
+            </p>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2.5">
+          <button
+            type="button"
+            onclick="openModal('staffModal')"
+            class="inline-flex items-center gap-1.5 rounded-full border border-slate-200 bg-[#F6F7F9] px-3.5 py-2 text-xs font-bold text-slate-700 transition hover:border-[#0381FE] hover:text-[#1428A0]"
+          >
+            <i data-lucide="users" class="h-4 w-4 text-[#0381FE]"></i>
+            <span>ตั้งค่าเป้าพนักงาน</span>
+          </button>
+
+          <button
+            type="button"
+            onclick="openModal('productModal')"
+            class="inline-flex items-center gap-1.5 rounded-full border border-slate-200 bg-[#F6F7F9] px-3.5 py-2 text-xs font-bold text-slate-700 transition hover:border-[#0381FE] hover:text-[#1428A0]"
+          >
+            <i data-lucide="plus-circle" class="h-4 w-4 text-[#0381FE]"></i>
+            <span>เพิ่มสินค้าใหม่</span>
+          </button>
+
+          <button
+            type="button"
+            onclick="exportSalesCSV()"
+            title="ส่งออกไฟล์ CSV สำหรับเปิดใน Excel หรือ Google Sheets"
+            class="inline-flex items-center gap-1.5 rounded-full border border-emerald-200 bg-emerald-50 px-3.5 py-2 text-xs font-bold text-emerald-700 transition hover:bg-emerald-100"
+          >
+            <i data-lucide="file-spreadsheet" class="h-4 w-4"></i>
+            <span>ส่งออก CSV</span>
+          </button>
+
+          <button
+            type="button"
+            onclick="resetStoreData()"
+            title="ล้างข้อมูลใน LocalStorage และรีเซ็ตเป็นค่าเริ่มต้น"
+            class="inline-flex items-center gap-1.5 rounded-full border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-500 transition hover:border-amber-300 hover:text-amber-700"
+          >
+            <i data-lucide="rotate-ccw" class="h-3.5 w-3.5"></i>
+            <span>รีเซ็ต</span>
+          </button>
+
+          <select
+            id="monthSelector"
+            onchange="handleMonthChange(this.value)"
+            class="rounded-full border border-slate-200 bg-[#F6F7F9] px-4 py-2 text-xs sm:text-sm font-bold text-slate-800 transition hover:border-[#0381FE] focus:outline-none"
+          >
+            <option value="2026-12">ธันวาคม 2026 (31 วัน)</option>
+            <option value="2026-11">พฤศจิกายน 2026 (30 วัน)</option>
+            <option value="2026-10">ตุลาคม 2026 (31 วัน)</option>
+            <option value="2027-01">มกราคม 2027 (31 วัน)</option>
+            <option value="2027-02">กุมภาพันธ์ 2027 (28 วัน)</option>
+          </select>
+
+          <button
+            type="button"
+            onclick="handleLogout()"
+            class="inline-flex items-center gap-1.5 rounded-full border border-slate-200 bg-white px-3.5 py-2 text-xs sm:text-sm font-semibold text-slate-600 transition hover:bg-red-50 hover:text-red-600"
+          >
+            <i data-lucide="log-out" class="h-4 w-4"></i>
+            <span>ออกจากระบบ</span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <main class="mx-auto mt-6 max-w-7xl space-y-6 px-6">
+      <!-- KPI Cards -->
+      <section class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <!-- Time Gone -->
+        <div class="rounded-3xl bg-gradient-to-br from-[#1428A0] to-[#0381FE] p-6 text-white shadow-md shadow-blue-900/15">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-bold uppercase tracking-wider text-blue-100">TIME GONE</span>
+            <div class="rounded-2xl bg-white/15 p-2">
+              <i data-lucide="clock" class="h-5 w-5 text-white"></i>
+            </div>
+          </div>
+          <p id="kpiTimeGone" class="mt-3 text-3xl font-extrabold tabular-nums">32.26%</p>
+          <div class="mt-3 h-1.5 w-full overflow-hidden rounded-full bg-white/20">
+            <div id="kpiTimeGoneBar" class="h-full rounded-full bg-white transition-all" style="width: 32.26%"></div>
+          </div>
+          <p id="kpiDayInfo" class="mt-2 text-xs text-blue-100">วันที่ 10 จากทั้งหมด 31 วัน</p>
+        </div>
+
+        <!-- Daily Target Needed -->
+        <div class="rounded-3xl border border-slate-200/80 bg-white p-6 shadow-sm">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-bold uppercase tracking-wider text-slate-400">DAILY TARGET NEEDED</span>
+            <div class="rounded-2xl bg-amber-50 p-2 text-amber-600">
+              <i data-lucide="target" class="h-5 w-5"></i>
+            </div>
+          </div>
+          <div id="kpiDailyTarget" class="mt-3 text-2xl font-extrabold tabular-nums text-slate-900">฿58,466</div>
+          <p id="kpiRemainingInfo" class="mt-2 text-xs text-slate-500">เหลืออีก 22 วัน • ขาดอีก ฿1,286,236</p>
+        </div>
+
+        <!-- Monthly Sales vs Target -->
+        <div class="rounded-3xl border border-slate-200/80 bg-white p-6 shadow-sm">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-bold uppercase tracking-wider text-slate-400">ยอดขายสะสม / เป้าเดือน</span>
+            <div class="rounded-2xl bg-blue-50 p-2 text-[#1428A0]">
+              <i data-lucide="trending-up" class="h-5 w-5"></i>
+            </div>
+          </div>
+          <p id="kpiTotalSales" class="mt-3 text-2xl font-extrabold tabular-nums text-slate-900">฿883,764</p>
+          <div class="mt-3 h-1.5 w-full overflow-hidden rounded-full bg-slate-100">
+            <div id="kpiSalesBar" class="h-full rounded-full bg-[#0381FE] transition-all" style="width: 41%"></div>
+          </div>
+          <p id="kpiTargetInfo" class="mt-2 text-xs text-slate-500">เป้า ฿2,170,000 (41%)</p>
+        </div>
+
+        <!-- A-Series Count -->
+        <div class="rounded-3xl border border-slate-200/80 bg-white p-6 shadow-sm">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-bold uppercase tracking-wider text-slate-400">เป้าจำนวน A-SERIES</span>
+            <div class="rounded-2xl bg-sky-50 p-2 text-sky-600">
+              <i data-lucide="smartphone" class="h-5 w-5"></i>
+            </div>
+          </div>
+          <p id="kpiASeriesCount" class="mt-3 text-2xl font-extrabold tabular-nums text-slate-900">
+            16 <span class="text-base font-medium text-slate-400">/ 72 เครื่อง</span>
+          </p>
+          <p id="kpiASeriesPct" class="mt-2 text-xs text-slate-500">สำเร็จแล้ว 22% ของเป้าจำนวนเครื่อง</p>
+        </div>
+      </section>
+
+      <!-- Calendar Grid + Quick Sales Entry -->
+      <section class="grid gap-6 lg:grid-cols-12">
+        <!-- Calendar -->
+        <div class="rounded-3xl border border-slate-200/80 bg-white p-6 shadow-sm lg:col-span-7">
+          <div class="mb-4 flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2">
+              <i data-lucide="calendar" class="h-5 w-5 text-[#1428A0]"></i>
+              <h2 id="calendarTitle" class="text-lg font-bold text-slate-900">ปฏิทินลงยอดขาย — ธันวาคม 2026</h2>
+            </div>
+            <span class="text-xs text-slate-400">คลิกเลือกวันที่ต้องการกรอกยอด</span>
+          </div>
+          <div id="calendarGrid" class="grid grid-cols-7 gap-2"></div>
+        </div>
+
+        <!-- Quick Sales Entry -->
+        <div class="rounded-3xl border border-slate-200/80 bg-white p-6 shadow-sm lg:col-span-5">
+          <div class="mb-4 flex items-center justify-between">
+            <div class="flex items-center gap-2">
+              <div class="rounded-xl bg-blue-50 p-2 text-[#0381FE]">
+                <i data-lucide="zap" class="h-4 w-4"></i>
+              </div>
+              <h2 class="text-lg font-bold text-slate-900">บันทึกยอดขายด่วน</h2>
+            </div>
+            <span id="saleDateBadge" class="rounded-full bg-slate-100 px-3 py-1 text-xs font-bold text-slate-700">
+              2026-12-10
+            </span>
+          </div>
+
+          <form id="quickSaleForm" class="space-y-4">
+            <div>
+              <label class="block text-xs font-bold text-slate-600">พนักงานขาย</label>
+              <select id="saleStaffSelect" class="mt-1 w-full rounded-2xl border border-slate-200 bg-[#F6F7F9] p-2.5 text-sm font-semibold text-slate-800 focus:border-[#0381FE] focus:bg-white focus:outline-none"></select>
+            </div>
+
+            <div>
+              <label class="block text-xs font-bold text-slate-600">
+                พิมพ์ชื่อรุ่นตามด้วยจำนวน <span class="font-normal text-slate-400">(เช่น <span class="font-mono text-[#0381FE]">S26 Ultra 256 2</span> หรือ <span class="font-mono text-[#0381FE]">A07s 1</span>)</span>
+              </label>
+              <input
+                id="quickModelInput"
+                type="text"
+                oninput="updateQuickPreview()"
+                placeholder="พิมพ์รุ่น ความจุ จำนวน..."
+                class="mt-1 w-full rounded-2xl border border-blue-200 bg-blue-50/40 p-3 text-sm font-medium text-slate-900 focus:border-[#0381FE] focus:bg-white focus:outline-none"
+              />
+            </div>
+
+            <div id="dropdownFallback" class="grid grid-cols-3 gap-2.5">
+              <div class="col-span-2">
+                <label class="block text-[11px] font-semibold text-slate-500">หรือเลือกจากรายการสินค้า</label>
+                <select id="saleProductSelect" onchange="updateQuickPreview()" class="mt-1 w-full rounded-xl border border-slate-200 bg-[#F6F7F9] p-2 text-xs font-medium text-slate-800 focus:border-[#0381FE] focus:outline-none"></select>
+              </div>
+              <div>
+                <label class="block text-[11px] font-semibold text-slate-500">จำนวน (ชิ้น)</label>
+                <input id="saleManualQty" type="number" min="1" value="1" oninput="updateQuickPreview()" class="mt-1 w-full rounded-xl border border-slate-200 bg-[#F6F7F9] p-2 text-xs font-bold text-slate-800 focus:border-[#0381FE] focus:outline-none" />
+              </div>
+            </div>
+
+            <!-- Live Preview Box -->
+            <div id="salePreviewBox" class="rounded-2xl border border-slate-200 bg-[#F6F7F9] p-4 text-sm">
+              <p class="text-xs text-slate-400">พิมพ์ชื่อรุ่น + จำนวน หรือเลือกรุ่นจากรายการเพื่อดูยอดเงินและค่าคอมมิชชัน</p>
+            </div>
+
+            <button
+              id="submitSaleBtn"
+              type="submit"
+              disabled
+              class="flex w-full items-center justify-center gap-2 rounded-full bg-[#1428A0] py-3.5 text-sm font-bold text-white shadow-md shadow-blue-900/15 transition hover:bg-[#0F1E7A] disabled:cursor-not-allowed disabled:bg-slate-300 disabled:shadow-none"
+            >
+              <i data-lucide="check-circle" class="h-4 w-4"></i>
+              <span>ยืนยันบันทึกยอดขายและตัดสต๊อก</span>
+            </button>
+          </form>
+        </div>
+      </section>
+
+      <!-- Inventory + Staff Performance -->
+      <section class="grid gap-6 lg:grid-cols-12">
+        <!-- Inventory Table -->
+        <div class="rounded-3xl border border-slate-200/80 bg-white p-6 shadow-sm lg:col-span-7">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div class="flex items-center gap-2.5">
+              <div class="rounded-2xl bg-slate-100 p-2 text-slate-700">
+                <i data-lucide="package" class="h-5 w-5"></i>
+              </div>
+              <div>
+                <h3 class="text-base font-bold text-slate-900">สต๊อกสินค้า Samsung Store</h3>
+                <p class="text-xs text-slate-500">แจ้งเตือนสีแดงอัตโนมัติเมื่อสินค้าเหลือต่ำกว่า 5 ชิ้น</p>
+              </div>
+            </div>
+            <span id="lowStockBadge" class="inline-flex items-center gap-1.5 rounded-full bg-red-50 px-3 py-1 text-xs font-bold text-red-600">
+              <i data-lucide="alert-triangle" class="h-3.5 w-3.5"></i>
+              <span>ใกล้หมด 0 รายการ</span>
+            </span>
+          </div>
+
+          <!-- Filter Pills -->
+          <div id="categoryFilterBar" class="mt-4 flex flex-wrap gap-1.5"></div>
+
+          <!-- Product List -->
+          <div id="inventoryList" class="mt-4 max-h-96 divide-y divide-slate-100 overflow-y-auto pr-1"></div>
+        </div>
+
+        <!-- Staff Targets & Commission -->
+        <div class="rounded-3xl border border-slate-200/80 bg-white p-6 shadow-sm lg:col-span-5">
+          <div class="flex items-center justify-between">
+            <div class="flex items-center gap-2.5">
+              <div class="rounded-2xl bg-blue-50 p-2 text-[#1428A0]">
+                <i data-lucide="award" class="h-5 w-5"></i>
+              </div>
+              <div>
+                <h3 class="text-base font-bold text-slate-900">ผลงานและค่าคอมมิชชันพนักงาน</h3>
+                <p class="text-xs text-slate-500">อัปเดตยอดขายและค่าคอมสะสมอัตโนมัติ</p>
+              </div>
+            </div>
+            <button
+              type="button"
+              onclick="openModal('staffModal')"
+              class="text-xs font-bold text-[#0381FE] hover:underline"
+            >
+              + จัดการเป้า
+            </button>
+          </div>
+
+          <div id="staffListContainer" class="mt-4 space-y-3.5"></div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- ==================== MODAL 1: STAFF TARGET MANAGEMENT ==================== -->
+  <div id="staffModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 p-4 backdrop-blur-xs">
+    <div class="w-full max-w-lg rounded-3xl bg-white p-6 shadow-2xl">
+      <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+        <h3 class="text-lg font-bold text-slate-900">ตั้งค่าเป้าพนักงานและเพิ่มพนักงานใหม่</h3>
+        <button type="button" onclick="closeModal('staffModal')" class="rounded-full p-1 text-slate-400 hover:bg-slate-100">
+          <i data-lucide="x" class="h-5 w-5"></i>
+        </button>
+      </div>
+
+      <div id="staffEditList" class="mt-4 max-h-60 space-y-2.5 overflow-y-auto"></div>
+
+      <form id="addStaffForm" class="mt-4 flex gap-2 border-t border-slate-100 pt-4">
+        <input id="newStaffName" type="text" placeholder="ชื่อพนักงานใหม่" required class="flex-1 rounded-xl border border-slate-200 bg-[#F6F7F9] px-3 py-2 text-sm focus:border-[#0381FE] focus:outline-none" />
+        <input id="newStaffTarget" type="number" min="10000" step="10000" placeholder="เป้าเดือน (บาท)" required class="w-36 rounded-xl border border-slate-200 bg-[#F6F7F9] px-3 py-2 text-sm focus:border-[#0381FE] focus:outline-none" />
+        <button type="submit" class="rounded-xl bg-[#1428A0] px-4 py-2 text-sm font-bold text-white hover:bg-[#0F1E7A]">เพิ่ม</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL 2: ADD NEW PRODUCT ==================== -->
+  <div id="productModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 p-4 backdrop-blur-xs">
+    <div class="w-full max-w-md rounded-3xl bg-white p-6 shadow-2xl">
+      <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+        <h3 class="text-lg font-bold text-slate-900">เพิ่มสินค้าใหม่เข้าระบบ</h3>
+        <button type="button" onclick="closeModal('productModal')" class="rounded-full p-1 text-slate-400 hover:bg-slate-100">
+          <i data-lucide="x" class="h-5 w-5"></i>
+        </button>
+      </div>
+
+      <form id="addProductForm" class="mt-4 space-y-3">
+        <div>
+          <label class="block text-xs font-bold text-slate-600">หมวดหมู่ (Category)</label>
+          <select id="newProdCategory" class="mt-1 w-full rounded-xl border border-slate-200 bg-[#F6F7F9] p-2.5 text-sm font-semibold">
+            <option value="S series">S series</option>
+            <option value="Z series">Z series</option>
+            <option value="A series">A series</option>
+            <option value="Tab">Tab</option>
+            <option value="Wearable">Wearable</option>
+            <option value="APS">APS</option>
+          </select>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-bold text-slate-600">ชื่อรุ่น</label>
+            <input id="newProdModel" type="text" placeholder="เช่น Galaxy S27 Ultra" required class="mt-1 w-full rounded-xl border border-slate-200 bg-[#F6F7F9] p-2.5 text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-600">ความจุ</label>
+            <input id="newProdCapacity" type="text" placeholder="เช่น 256GB" value="-" class="mt-1 w-full rounded-xl border border-slate-200 bg-[#F6F7F9] p-2.5 text-sm" />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-3 gap-3">
+          <div>
+            <label class="block text-xs font-bold text-slate-600">ราคาปกติ (บ.)</label>
+            <input id="newProdPrice" type="number" min="0" required class="mt-1 w-full rounded-xl border border-slate-200 bg-[#F6F7F9] p-2.5 text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-600">ค่าคอม (บ.)</label>
+            <input id="newProdComm" type="number" min="0" value="50" required class="mt-1 w-full rounded-xl border border-slate-200 bg-[#F6F7F9] p-2.5 text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-600">สต๊อกเริ่มต้น</label>
+            <input id="newProdStock" type="number" min="0" value="10" required class="mt-1 w-full rounded-xl border border-slate-200 bg-[#F6F7F9] p-2.5 text-sm" />
+          </div>
+        </div>
+
+        <button type="submit" class="mt-2 w-full rounded-full bg-[#1428A0] py-3 text-sm font-bold text-white hover:bg-[#0F1E7A]">
+          บันทึกสินค้าใหม่
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== JAVASCRIPT APPLICATION LOGIC ==================== -->
+  <script>
+    // 1. Credentials (ID & Password)
+    const AUTH_ID = '561622';
+    const AUTH_PASS = 'Sharavoot8025!';
+
+    // 2. Seed Products from Excel ("ตารางยอดขายประจำเดือน Ball.xlsx" - ธันวาคม)
+    const INITIAL_PRODUCTS = [
+      { id: 's26u-1tb', category: 'S series', model: 'Galaxy S26 Ultra', capacity: '1TB', price: 74900, commission: 160, stockQty: 5 },
+      { id: 's26u-512', category: 'S series', model: 'Galaxy S26 Ultra', capacity: '512GB', price: 58900, commission: 160, stockQty: 5 },
+      { id: 's26u-256', category: 'S series', model: 'Galaxy S26 Ultra', capacity: '256GB', price: 50900, commission: 160, stockQty: 8 },
+      { id: 's26p-512', category: 'S series', model: 'Galaxy S26+', capacity: '512GB', price: 53900, commission: 160, stockQty: 5 },
+      { id: 's26p-256', category: 'S series', model: 'Galaxy S26+', capacity: '256GB', price: 45900, commission: 160, stockQty: 5 },
+      { id: 's26-512', category: 'S series', model: 'Galaxy S26', capacity: '512GB', price: 46900, commission: 160, stockQty: 5 },
+      { id: 's26-256', category: 'S series', model: 'Galaxy S26', capacity: '256GB', price: 38900, commission: 160, stockQty: 5 },
+      { id: 's25u-1tb', category: 'S series', model: 'Galaxy S25 Ultra', capacity: '1TB', price: 58900, commission: 100, stockQty: 4 },
+      { id: 's25u-512', category: 'S series', model: 'Galaxy S25 Ultra', capacity: '512GB', price: 48900, commission: 100, stockQty: 4 },
+      { id: 's25u-256', category: 'S series', model: 'Galaxy S25 Ultra', capacity: '256GB', price: 42900, commission: 100, stockQty: 10 },
+      { id: 's26fe-256', category: 'S series', model: 'Galaxy S26 FE', capacity: '256GB', price: 28900, commission: 160, stockQty: 6 },
+      { id: 's26fe-128', category: 'S series', model: 'Galaxy S26 FE', capacity: '128GB', price: 24900, commission: 160, stockQty: 6 },
+      { id: 's25fe-256', category: 'S series', model: 'Galaxy S25 FE', capacity: '256GB', price: 26900, commission: 160, stockQty: 6 },
+      { id: 's25fe-128', category: 'S series', model: 'Galaxy S25 FE', capacity: '128GB', price: 22900, commission: 160, stockQty: 5 },
+
+      { id: 'zf8u-1tb', category: 'Z series', model: 'Galaxy Z Fold8 Ultra', capacity: '16/1TB', price: 93900, commission: 150, stockQty: 3 },
+      { id: 'zf8u-512', category: 'Z series', model: 'Galaxy Z Fold8 Ultra', capacity: '12/512GB', price: 77900, commission: 150, stockQty: 3 },
+      { id: 'zf8u-256', category: 'Z series', model: 'Galaxy Z Fold8 Ultra', capacity: '12/256GB', price: 69900, commission: 150, stockQty: 3 },
+      { id: 'zf8-1tb', category: 'Z series', model: 'Galaxy Z Fold8', capacity: '16/1TB', price: 85900, commission: 150, stockQty: 3 },
+      { id: 'zf8-512', category: 'Z series', model: 'Galaxy Z Fold8', capacity: '12/512GB', price: 69900, commission: 150, stockQty: 3 },
+      { id: 'zf8-256', category: 'Z series', model: 'Galaxy Z Fold8', capacity: '12/256GB', price: 61900, commission: 150, stockQty: 4 },
+      { id: 'zflip8-512', category: 'Z series', model: 'Galaxy Z Flip8', capacity: '12/512GB', price: 50900, commission: 150, stockQty: 4 },
+      { id: 'zflip8-256', category: 'Z series', model: 'Galaxy Z Flip8', capacity: '12/256GB', price: 42900, commission: 150, stockQty: 4 },
+      { id: 'zf7-1tb', category: 'Z series', model: 'Galaxy Z Fold 7', capacity: '1TB', price: 87900, commission: 150, stockQty: 2 },
+      { id: 'zf7-512', category: 'Z series', model: 'Galaxy Z Fold 7', capacity: '512GB', price: 75900, commission: 150, stockQty: 2 },
+      { id: 'zf7-256', category: 'Z series', model: 'Galaxy Z Fold 7', capacity: '256GB', price: 67900, commission: 150, stockQty: 2 },
+      { id: 'zflip7-512', category: 'Z series', model: 'Galaxy Z Flip7', capacity: '512GB', price: 48900, commission: 150, stockQty: 3 },
+      { id: 'zflip7-256', category: 'Z series', model: 'Galaxy Z Flip7', capacity: '256GB', price: 40900, commission: 150, stockQty: 3 },
+      { id: 'zflip7fe-256', category: 'Z series', model: 'Galaxy Z Flip7 FE', capacity: '256GB', price: 36900, commission: 150, stockQty: 4 },
+      { id: 'zflip7fe-128', category: 'Z series', model: 'Galaxy Z Flip7 FE', capacity: '128GB', price: 32900, commission: 150, stockQty: 4 },
+
+      { id: 'a57-512', category: 'A series', model: 'Galaxy A57 5G', capacity: '12/512', price: 27999, commission: 90, stockQty: 8 },
+      { id: 'a57-12-256', category: 'A series', model: 'Galaxy A57 5G', capacity: '12/256', price: 22999, commission: 90, stockQty: 8 },
+      { id: 'a57-8-256', category: 'A series', model: 'Galaxy A57 5G', capacity: '8/256', price: 19999, commission: 90, stockQty: 8 },
+      { id: 'a57-128', category: 'A series', model: 'Galaxy A57 5G', capacity: '8/128', price: 17999, commission: 90, stockQty: 8 },
+      { id: 'a37-256', category: 'A series', model: 'Galaxy A37 5G', capacity: '8/256', price: 17999, commission: 50, stockQty: 8 },
+      { id: 'a37-128', category: 'A series', model: 'Galaxy A37 5G', capacity: '8/128', price: 15999, commission: 50, stockQty: 8 },
+      { id: 'a27-128', category: 'A series', model: 'Galaxy A27 5G', capacity: '8/128', price: 12999, commission: 50, stockQty: 10 },
+      { id: 'a26-256', category: 'A series', model: 'Galaxy A26 5G', capacity: '256GB', price: 10999, commission: 50, stockQty: 10 },
+      { id: 'a18-128', category: 'A series', model: 'Galaxy A18', capacity: '4/128', price: 8499, commission: 50, stockQty: 10 },
+      { id: 'a17-5g-256', category: 'A series', model: 'Galaxy A17 5G', capacity: '8/256', price: 13999, commission: 50, stockQty: 10 },
+      { id: 'a17-5g-128', category: 'A series', model: 'Galaxy A17 5G', capacity: '8/128', price: 10999, commission: 50, stockQty: 10 },
+      { id: 'a17-lte-128', category: 'A series', model: 'Galaxy A17 LTE', capacity: '8/128', price: 9999, commission: 100, stockQty: 10 },
+      { id: 'a17-lte-4-128', category: 'A series', model: 'Galaxy A17 LTE', capacity: '4/128', price: 7599, commission: 100, stockQty: 10 },
+      { id: 'a08-128', category: 'A series', model: 'Galaxy A08', capacity: '4/128', price: 7499, commission: 50, stockQty: 12 },
+      { id: 'a08-64', category: 'A series', model: 'Galaxy A08', capacity: '4/64', price: 5999, commission: 50, stockQty: 12 },
+      { id: 'a07-5g-128', category: 'A series', model: 'Galaxy A07 5G', capacity: '6/128', price: 8999, commission: 50, stockQty: 10 },
+      { id: 'a07s-64', category: 'A series', model: 'Galaxy A07s', capacity: '4/64', price: 5499, commission: 50, stockQty: 15 },
+      { id: 'a07-6-128', category: 'A series', model: 'Galaxy A07', capacity: '6/128', price: 7499, commission: 50, stockQty: 12 },
+      { id: 'a07-4-128', category: 'A series', model: 'Galaxy A07', capacity: '4/128', price: 6999, commission: 50, stockQty: 12 },
+      { id: 'a07-4-64', category: 'A series', model: 'Galaxy A07', capacity: '4/64', price: 5499, commission: 50, stockQty: 12 },
+
+      { id: 'tabs12u-5g', category: 'Tab', model: 'Galaxy Tab S12 Ultra 5G', capacity: '12/256', price: 53900, commission: 150, stockQty: 4 },
+      { id: 'tabs12p-5g', category: 'Tab', model: 'Galaxy Tab S12+ 5G', capacity: '12/256', price: 46900, commission: 150, stockQty: 4 },
+      { id: 'tabs12p-wifi', category: 'Tab', model: 'Galaxy Tab S12+ Wifi', capacity: '12/256', price: 41900, commission: 150, stockQty: 4 },
+      { id: 'tabs11u-5g', category: 'Tab', model: 'Galaxy Tab S11 Ultra 5G', capacity: '12/256', price: 48900, commission: 500, stockQty: 4 },
+      { id: 'tabs11-5g', category: 'Tab', model: 'Galaxy Tab S11 (5G)', capacity: '12/128', price: 36900, commission: 100, stockQty: 5 },
+      { id: 'tabs11-wifi', category: 'Tab', model: 'Galaxy Tab S11 (WiFi)', capacity: '12/128', price: 31900, commission: 100, stockQty: 5 },
+      { id: 'tabs10fe-p-5g', category: 'Tab', model: 'Galaxy Tab S10 FE+ 5G', capacity: '12/256', price: 30900, commission: 100, stockQty: 5 },
+      { id: 'tabs10fe-p-wifi', category: 'Tab', model: 'Galaxy Tab S10 FE+ WiFi', capacity: '12/256', price: 27900, commission: 100, stockQty: 5 },
+      { id: 'tabs10fe-5g', category: 'Tab', model: 'Galaxy Tab S10 FE 5G', capacity: '8/128', price: 22900, commission: 100, stockQty: 6 },
+      { id: 'tabs10fe-wifi', category: 'Tab', model: 'Galaxy Tab S10 FE WiFi', capacity: '8/128', price: 19900, commission: 100, stockQty: 6 },
+      { id: 'tabs10lite-5g', category: 'Tab', model: 'Galaxy Tab S10 Lite 5G', capacity: '6/128', price: 17990, commission: 160, stockQty: 6 },
+      { id: 'tabs10lite-wifi', category: 'Tab', model: 'Galaxy Tab S10 Lite WiFi', capacity: '6/128', price: 13990, commission: 160, stockQty: 6 },
+      { id: 'taba11p-5g', category: 'Tab', model: 'Galaxy Tab A11+ 5G', capacity: '6/128', price: 11490, commission: 120, stockQty: 8 },
+      { id: 'taba11p-wifi', category: 'Tab', model: 'Galaxy Tab A11+ WiFi', capacity: '6/128', price: 9490, commission: 120, stockQty: 8 },
+      { id: 'taba11-lte-8', category: 'Tab', model: 'Galaxy Tab A11 LTE', capacity: '8/128', price: 8490, commission: 120, stockQty: 8 },
+      { id: 'taba11-lte-6', category: 'Tab', model: 'Galaxy Tab A11 LTE', capacity: '6/128', price: 6490, commission: 120, stockQty: 8 },
+
+      { id: 'watch-u2-64', category: 'Wearable', model: 'Watch Ultra 2 (64GB) LTE', capacity: '-', price: 25900, commission: 80, stockQty: 5 },
+      { id: 'watch9-44-bt', category: 'Wearable', model: 'Watch9 44 BT', capacity: '-', price: 14900, commission: 80, stockQty: 6 },
+      { id: 'watch9-40-bt', category: 'Wearable', model: 'Watch9 40 BT', capacity: '-', price: 12900, commission: 80, stockQty: 6 },
+      { id: 'watch-u-64', category: 'Wearable', model: 'Watch Ultra (64GB)', capacity: '-', price: 24900, commission: 80, stockQty: 4 },
+      { id: 'watch-u-32', category: 'Wearable', model: 'Watch Ultra (32GB)', capacity: '-', price: 23900, commission: 80, stockQty: 4 },
+      { id: 'watch8-classic-lte', category: 'Wearable', model: 'Watch8 Classic - LTE', capacity: '-', price: 19900, commission: 80, stockQty: 5 },
+      { id: 'watch8-classic-bt', category: 'Wearable', model: 'Watch8 Classic - BT', capacity: '-', price: 17900, commission: 80, stockQty: 5 },
+      { id: 'watch8-44', category: 'Wearable', model: 'Watch8 44mm', capacity: '-', price: 13900, commission: 80, stockQty: 6 },
+      { id: 'watch8-40', category: 'Wearable', model: 'Watch8 40mm', capacity: '-', price: 11900, commission: 80, stockQty: 6 },
+      { id: 'buds4-pro', category: 'Wearable', model: 'Buds4 Pro', capacity: '-', price: 7990, commission: 80, stockQty: 8 },
+      { id: 'buds4', category: 'Wearable', model: 'Buds4', capacity: '-', price: 5990, commission: 80, stockQty: 8 },
+      { id: 'buds3-fe', category: 'Wearable', model: 'Buds3 FE', capacity: '-', price: 4290, commission: 80, stockQty: 8 },
+      { id: 'buds-core', category: 'Wearable', model: 'Buds Core', capacity: '-', price: 1490, commission: 80, stockQty: 10 },
+      { id: 'ring', category: 'Wearable', model: 'Ring', capacity: '-', price: 14900, commission: 45, stockQty: 5 },
+      { id: 'fit3', category: 'Wearable', model: 'Fit3', capacity: '-', price: 1990, commission: 45, stockQty: 10 },
+
+      { id: 'aps-smarttag2', category: 'APS', model: 'SmartTag2', capacity: '-', price: 1090, commission: 15, stockQty: 15 },
+      { id: 'aps-flip7-fold7', category: 'APS', model: 'Flip7 / Fold7 Case', capacity: '-', price: 0, commission: 15, stockQty: 15 },
+      { id: 'aps-s25fe', category: 'APS', model: 'S25 FE Case', capacity: '-', price: 0, commission: 15, stockQty: 15 },
+      { id: 'aps-watch7-band', category: 'APS', model: 'Watch7 Band', capacity: '-', price: 0, commission: 15, stockQty: 15 },
+      { id: 'aps-watch8-ultra', category: 'APS', model: 'Watch8 & Ultra Case/Band', capacity: '-', price: 0, commission: 15, stockQty: 15 },
+      { id: 'aps-buds4-case', category: 'APS', model: 'Buds4 Case', capacity: '-', price: 0, commission: 15, stockQty: 15 },
+      { id: 'aps-s26-series', category: 'APS', model: 'S26 Series APS', capacity: '-', price: 0, commission: 15, stockQty: 15 },
+      { id: 'aps-a57-a37', category: 'APS', model: 'A57 / A37 Kit', capacity: '-', price: 0, commission: 15, stockQty: 15 },
+      { id: 'aps-s25u', category: 'APS', model: 'S25 Ultra APS', capacity: '-', price: 0, commission: 15, stockQty: 15 },
+    ];
+
+    // 3. State
+    let state = {
+      selectedMonth: '2026-12',
+      selectedDate: '2026-12-10',
+      monthlyTarget: 2170000,
+      aSeriesTarget: 72,
+      aSeriesSold: 16,
+      categoryFilter: 'ALL',
+      products: JSON.parse(JSON.stringify(INITIAL_PRODUCTS)),
+      staff: [
+        { id: 'st-1', name: 'บอล', monthlyTarget: 1200000, currentSales: 520000, commission: 1950 },
+        { id: 'st-2', name: 'พนักงานขาย 2', monthlyTarget: 970000, currentSales: 363764, commission: 1410 },
+      ],
+      dailySales: {
+        '2026-12-01': 112000,
+        '2026-12-02': 98500,
+        '2026-12-03': 134000,
+        '2026-12-04': 76264,
+        '2026-12-05': 148000,
+        '2026-12-06': 92000,
+        '2026-12-07': 115500,
+        '2026-12-08': 48000,
+        '2026-12-09': 63000,
+        '2026-12-10': 0,
+      },
+    };
+
+    const formatTHB = (n) => '฿' + Number(n || 0).toLocaleString('th-TH');
+
+    const STORAGE_KEY = 'samsung_store_dashboard_state_v1';
+
+    function saveStateToLocalStorage() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (err) {
+        console.warn('LocalStorage save failed:', err);
+      }
+    }
+
+    function loadStateFromLocalStorage() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return;
+        const parsed = JSON.parse(raw);
+        if (parsed && typeof parsed === 'object') {
+          state = {
+            ...state,
+            ...parsed,
+            products: Array.isArray(parsed.products) ? parsed.products : state.products,
+            staff: Array.isArray(parsed.staff) ? parsed.staff : state.staff,
+            dailySales: parsed.dailySales && typeof parsed.dailySales === 'object' ? parsed.dailySales : state.dailySales,
+          };
+          const monthSel = document.getElementById('monthSelector');
+          if (monthSel && state.selectedMonth) {
+            monthSel.value = state.selectedMonth;
+          }
+        }
+      } catch (err) {
+        console.warn('LocalStorage load failed:', err);
+      }
+    }
+
+    function resetStoreData() {
+      if (!confirm('ยืนยันรีเซ็ตยอดขาย สต๊อก และเป้าพนักงานกลับเป็นค่าเริ่มต้นใช่ไหมครับ?')) return;
+      localStorage.removeItem(STORAGE_KEY);
+      state = {
+        selectedMonth: '2026-12',
+        selectedDate: '2026-12-10',
+        monthlyTarget: 2170000,
+        aSeriesTarget: 72,
+        aSeriesSold: 16,
+        categoryFilter: 'ALL',
+        products: JSON.parse(JSON.stringify(INITIAL_PRODUCTS)),
+        staff: [
+          { id: 'st-1', name: 'บอล', monthlyTarget: 1200000, currentSales: 520000, commission: 1950 },
+          { id: 'st-2', name: 'พนักงานขาย 2', monthlyTarget: 970000, currentSales: 363764, commission: 1410 },
+        ],
+        dailySales: {
+          '2026-12-01': 112000,
+          '2026-12-02': 98500,
+          '2026-12-03': 134000,
+          '2026-12-04': 76264,
+          '2026-12-05': 148000,
+          '2026-12-06': 92000,
+          '2026-12-07': 115500,
+          '2026-12-08': 48000,
+          '2026-12-09': 63000,
+          '2026-12-10': 0,
+        },
+      };
+      document.getElementById('monthSelector').value = '2026-12';
+      renderAll();
+    }
+
+    function exportSalesCSV() {
+      const rows = [
+        ['Category', 'Model', 'Capacity', 'Price', 'Commission', 'StockQty'],
+        ...state.products.map((p) => [
+          p.category,
+          `"${p.model.replace(/"/g, '""')}"`,
+          `"${p.capacity.replace(/"/g, '""')}"`,
+          p.price,
+          p.commission,
+          p.stockQty,
+        ]),
+        [],
+        ['Date', 'DailySalesTHB'],
+        ...Object.entries(state.dailySales).sort().map(([dt, amt]) => [dt, amt]),
+        [],
+        ['StaffName', 'MonthlyTarget', 'CurrentSales', 'CommissionEarned'],
+        ...state.staff.map((s) => [`"${s.name.replace(/"/g, '""')}"`, s.monthlyTarget, s.currentSales, s.commission]),
+      ];
+
+      const csvContent = '\uFEFF' + rows.map((r) => r.join(',')).join('\n');
+      const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `samsung-store-${state.selectedMonth}.csv`;
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+
+    // Login Handler (Always starts on Login screen every time the HTML file opens)
+    document.getElementById('loginForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const inputId = document.getElementById('loginId').value.trim();
+      const inputPass = document.getElementById('loginPassword').value;
+      if (inputId === AUTH_ID && inputPass === AUTH_PASS) {
+        document.getElementById('loginError').classList.add('hidden');
+        document.getElementById('loginScreen').classList.add('hidden');
+        document.getElementById('dashboardScreen').classList.remove('hidden');
+        renderAll();
+      } else {
+        document.getElementById('loginError').classList.remove('hidden');
+      }
+    });
+
+    function handleLogout() {
+      document.getElementById('loginId').value = '';
+      document.getElementById('loginPassword').value = '';
+      document.getElementById('dashboardScreen').classList.add('hidden');
+      document.getElementById('loginScreen').classList.remove('hidden');
+      lucide.createIcons();
+    }
+
+    function handleMonthChange(monthStr) {
+      state.selectedMonth = monthStr;
+      state.selectedDate = monthStr === '2026-12' ? '2026-12-10' : `${monthStr}-01`;
+      renderAll();
+    }
+
+    function selectCalendarDate(dateStr) {
+      state.selectedDate = dateStr;
+      renderAll();
+    }
+
+    function getCalendarInfo(monthYear) {
+      const [yStr, mStr] = monthYear.split('-');
+      const year = Number(yStr);
+      const monthIndex = Number(mStr) - 1;
+      const totalDays = new Date(year, monthIndex + 1, 0).getDate();
+      const monthLabel = new Date(year, monthIndex, 1).toLocaleDateString('th-TH', {
+        month: 'long',
+        year: 'numeric',
+      });
+
+      const refDate = new Date('2026-12-10');
+      let currentDay = 0;
+      if (year < refDate.getFullYear() || (year === refDate.getFullYear() && monthIndex < refDate.getMonth())) {
+        currentDay = totalDays;
+      } else if (year === refDate.getFullYear() && monthIndex === refDate.getMonth()) {
+        currentDay = refDate.getDate();
+      }
+
+      const remainingDays = Math.max(totalDays - currentDay + 1, 1);
+      const timeGonePercent = Number(((currentDay / totalDays) * 100).toFixed(2));
+      const weekdays = ['อา.', 'จ.', 'อ.', 'พ.', 'พฤ.', 'ศ.', 'ส.'];
+      const days = [];
+      for (let d = 1; d <= totalDays; d++) {
+        const dt = new Date(year, monthIndex, d);
+        const dateString = `${year}-${String(monthIndex + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+        days.push({
+          dayNumber: d,
+          dateString,
+          weekdayShort: weekdays[dt.getDay()],
+          isToday: dateString === '2026-12-10',
+        });
+      }
+      return { monthLabel, totalDays, currentDay, remainingDays, timeGonePercent, days };
+    }
+
+    function parseQuickInput(rawText) {
+      const cleaned = rawText.trim().toLowerCase();
+      if (!cleaned) return null;
+      const tokens = cleaned.split(/\s+/);
+      const last = tokens[tokens.length - 1];
+      const hasQty = /^\d+$/.test(last) && Number(last) > 0 && Number(last) < 100;
+      const qty = hasQty ? Number(last) : 1;
+      const keywords = (hasQty ? tokens.slice(0, -1) : tokens).filter(Boolean);
+      if (!keywords.length) return null;
+
+      const matches = state.products.filter((p) => {
+        const hay = `${p.model} ${p.capacity}`.toLowerCase();
+        return keywords.every((kw) => hay.includes(kw));
+      });
+
+      if (!matches.length) return { product: null, quantity: qty, notFound: true };
+      return { product: matches[0], quantity: qty, notFound: false };
+    }
+
+    function updateQuickPreview() {
+      const raw = document.getElementById('quickModelInput').value;
+      const dropdown = document.getElementById('dropdownFallback');
+      const previewBox = document.getElementById('salePreviewBox');
+      const submitBtn = document.getElementById('submitSaleBtn');
+
+      let activeProduct = null;
+      let activeQty = 1;
+
+      if (raw.trim()) {
+        dropdown.classList.add('hidden');
+        const parsed = parseQuickInput(raw);
+        if (parsed && parsed.product) {
+          activeProduct = parsed.product;
+          activeQty = parsed.quantity;
+        } else {
+          previewBox.innerHTML = `<p class="text-xs font-semibold text-amber-700">ไม่พบรุ่นที่ตรงกับ "${raw}" ลองพิมพ์รุ่น ความจุ และจำนวน เช่น S26 Ultra 256 2</p>`;
+          submitBtn.disabled = true;
+          return;
+        }
+      } else {
+        dropdown.classList.remove('hidden');
+        const prodId = document.getElementById('saleProductSelect').value;
+        activeProduct = state.products.find((p) => p.id === prodId) || null;
+        activeQty = Math.max(Number(document.getElementById('saleManualQty').value) || 1, 1);
+      }
+
+      if (!activeProduct) {
+        submitBtn.disabled = true;
+        return;
+      }
+
+      const enoughStock = activeProduct.stockQty >= activeQty;
+      const totalSale = activeProduct.price * activeQty;
+      const totalComm = activeProduct.commission * activeQty;
+
+      previewBox.innerHTML = `
+        <div class="flex items-start justify-between gap-2">
+          <div>
+            <span class="rounded-full bg-[#1428A0] px-2.5 py-0.5 text-[11px] font-bold text-white">${activeProduct.category}</span>
+            <p class="mt-1 font-bold text-slate-900">${activeProduct.model} (${activeProduct.capacity}) × ${activeQty}</p>
+            <p class="text-xs text-slate-500">ราคา ${formatTHB(activeProduct.price)} • ค่าคอม <span class="font-bold text-emerald-700">+${formatTHB(totalComm)}</span></p>
+          </div>
+          <div class="text-right">
+            <p class="text-[11px] text-slate-400">ยอดเงินรวม</p>
+            <p class="text-lg font-extrabold text-[#1428A0] tabular-nums">${formatTHB(totalSale)}</p>
+            <p class="text-[11px] font-semibold ${enoughStock ? 'text-slate-500' : 'text-red-600'}">
+              สต๊อก: ${activeProduct.stockQty} → ${activeProduct.stockQty - activeQty}
+            </p>
+          </div>
+        </div>
+        ${!enoughStock ? `<p class="mt-2 text-xs font-bold text-red-600">⚠️ สต๊อกสินค้าไม่เพียงพอ</p>` : ''}
+      `;
+
+      submitBtn.disabled = !enoughStock;
+      submitBtn.dataset.productId = activeProduct.id;
+      submitBtn.dataset.quantity = String(activeQty);
+    }
+
+    document.getElementById('quickSaleForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const btn = document.getElementById('submitSaleBtn');
+      const prodId = btn.dataset.productId;
+      const qty = Number(btn.dataset.quantity || 1);
+      const staffId = document.getElementById('saleStaffSelect').value;
+
+      const prod = state.products.find((p) => p.id === prodId);
+      const staff = state.staff.find((s) => s.id === staffId);
+      if (!prod || !staff || prod.stockQty < qty) return;
+
+      prod.stockQty -= qty;
+      const saleAmt = prod.price * qty;
+      const commAmt = prod.commission * qty;
+
+      staff.currentSales += saleAmt;
+      staff.commission += commAmt;
+
+      state.dailySales[state.selectedDate] = (state.dailySales[state.selectedDate] || 0) + saleAmt;
+      if (prod.category === 'A series') {
+        state.aSeriesSold += qty;
+      }
+
+      document.getElementById('quickModelInput').value = '';
+      document.getElementById('saleManualQty').value = '1';
+      renderAll();
+    });
+
+    function quickRestock(prodId, addQty) {
+      const prod = state.products.find((p) => p.id === prodId);
+      if (prod) {
+        prod.stockQty += addQty;
+        renderAll();
+      }
+    }
+
+    function openModal(id) {
+      const el = document.getElementById(id);
+      el.classList.remove('hidden');
+      el.classList.add('flex');
+      renderModals();
+      lucide.createIcons();
+    }
+
+    function closeModal(id) {
+      const el = document.getElementById(id);
+      el.classList.add('hidden');
+      el.classList.remove('flex');
+    }
+
+    document.getElementById('addStaffForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const name = document.getElementById('newStaffName').value.trim();
+      const target = Number(document.getElementById('newStaffTarget').value) || 0;
+      if (!name) return;
+      state.staff.push({
+        id: 'st-' + Date.now(),
+        name,
+        monthlyTarget: target,
+        currentSales: 0,
+        commission: 0,
+      });
+      document.getElementById('newStaffName').value = '';
+      document.getElementById('newStaffTarget').value = '';
+      renderAll();
+      renderModals();
+    });
+
+    document.getElementById('addProductForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      state.products.unshift({
+        id: 'prod-' + Date.now(),
+        category: document.getElementById('newProdCategory').value,
+        model: document.getElementById('newProdModel').value.trim(),
+        capacity: document.getElementById('newProdCapacity').value.trim() || '-',
+        price: Number(document.getElementById('newProdPrice').value) || 0,
+        commission: Number(document.getElementById('newProdComm').value) || 0,
+        stockQty: Number(document.getElementById('newProdStock').value) || 0,
+      });
+      document.getElementById('addProductForm').reset();
+      closeModal('productModal');
+      renderAll();
+    });
+
+    function renderModals() {
+      const container = document.getElementById('staffEditList');
+      container.innerHTML = state.staff
+        .map(
+          (st, idx) => `
+          <div class="flex items-center justify-between gap-2 rounded-2xl bg-[#F6F7F9] p-3">
+            <span class="text-sm font-bold text-slate-800">${st.name}</span>
+            <div class="flex items-center gap-1.5">
+              <span class="text-xs text-slate-500">เป้า:</span>
+              <input type="number" value="${st.monthlyTarget}" onchange="updateStaffTarget(${idx}, this.value)" class="w-32 rounded-lg border border-slate-200 bg-white px-2 py-1 text-xs font-bold text-right" />
+            </div>
+          </div>
+        `
+        )
+        .join('');
+    }
+
+    function updateStaffTarget(index, val) {
+      state.staff[index].monthlyTarget = Math.max(Number(val) || 0, 0);
+      renderAll();
+    }
+
+    function renderAll() {
+      const cal = getCalendarInfo(state.selectedMonth);
+      const totalSales = state.staff.reduce((s, x) => s + x.currentSales, 0);
+      const totalTarget = state.staff.reduce((s, x) => s + x.monthlyTarget, 0) || state.monthlyTarget;
+      const remainingTarget = Math.max(totalTarget - totalSales, 0);
+      const achieved = totalSales >= totalTarget;
+      const dailyNeeded = achieved ? 0 : Math.ceil(remainingTarget / cal.remainingDays);
+      const salesPct = Math.min(Math.round((totalSales / totalTarget) * 100), 100);
+      const aPct = Math.min(Math.round((state.aSeriesSold / state.aSeriesTarget) * 100), 100);
+
+      // Header & KPIs
+      document.getElementById('headerSelectedDate').textContent = state.selectedDate;
+      document.getElementById('saleDateBadge').textContent = state.selectedDate;
+      document.getElementById('kpiTimeGone').textContent = `${cal.timeGonePercent}%`;
+      document.getElementById('kpiTimeGoneBar').style.width = `${Math.min(cal.timeGonePercent, 100)}%`;
+      document.getElementById('kpiDayInfo').textContent = `วันที่ ${cal.currentDay} จากทั้งหมด ${cal.totalDays} วัน`;
+
+      document.getElementById('kpiDailyTarget').innerHTML = achieved
+        ? `<span class="text-emerald-600">🎉 ทะลุเป้าเดือนแล้ว!</span>`
+        : `<span class="text-amber-600">${formatTHB(dailyNeeded)}</span>`;
+      document.getElementById('kpiRemainingInfo').textContent = `เหลืออีก ${cal.remainingDays} วัน • ขาดอีก ${formatTHB(remainingTarget)}`;
+
+      document.getElementById('kpiTotalSales').textContent = formatTHB(totalSales);
+      document.getElementById('kpiSalesBar').style.width = `${salesPct}%`;
+      document.getElementById('kpiTargetInfo').textContent = `เป้า ${formatTHB(totalTarget)} (${salesPct}%)`;
+
+      document.getElementById('kpiASeriesCount').innerHTML = `${state.aSeriesSold} <span class="text-base font-medium text-slate-400">/ ${state.aSeriesTarget} เครื่อง</span>`;
+      document.getElementById('kpiASeriesPct').textContent = `สำเร็จแล้ว ${aPct}% ของเป้าจำนวนเครื่อง`;
+
+      // Calendar Grid
+      document.getElementById('calendarTitle').textContent = `ปฏิทินลงยอดขาย — ${cal.monthLabel}`;
+      document.getElementById('calendarGrid').innerHTML = cal.days
+        .map((d) => {
+          const isSelected = d.dateString === state.selectedDate;
+          const dayAmt = state.dailySales[d.dateString] || 0;
+          return `
+            <button type="button" onclick="selectCalendarDate('${d.dateString}')"
+              class="flex flex-col items-start rounded-2xl border p-2 text-left transition ${
+                isSelected
+                  ? 'border-[#1428A0] bg-blue-50 ring-2 ring-blue-200'
+                  : d.isToday
+                  ? 'border-sky-300 bg-sky-50/40'
+                  : 'border-slate-200/80 hover:bg-slate-50'
+              }">
+              <div class="flex w-full items-center justify-between">
+                <span class="text-xs sm:text-sm font-extrabold ${isSelected ? 'text-[#1428A0]' : 'text-slate-800'}">${d.dayNumber}</span>
+                <span class="text-[10px] text-slate-400">${d.weekdayShort}</span>
+              </div>
+              <div class="mt-1.5 w-full">
+                ${
+                  dayAmt > 0
+                    ? `<p class="truncate text-[10px] sm:text-xs font-bold text-emerald-700 tabular-nums">${formatTHB(dayAmt)}</p>`
+                    : `<p class="text-[11px] text-slate-300">-</p>`
+                }
+              </div>
+            </button>
+          `;
+        })
+        .join('');
+
+      // Staff Dropdown & Cards
+      const staffSelect = document.getElementById('saleStaffSelect');
+      const prevStaff = staffSelect.value;
+      staffSelect.innerHTML = state.staff.map((s) => `<option value="${s.id}">${s.name}</option>`).join('');
+      if (prevStaff && state.staff.some((s) => s.id === prevStaff)) staffSelect.value = prevStaff;
+
+      document.getElementById('staffListContainer').innerHTML = state.staff
+        .map((st) => {
+          const pct = st.monthlyTarget > 0 ? Math.min(Math.round((st.currentSales / st.monthlyTarget) * 100), 100) : 0;
+          return `
+            <div class="rounded-2xl bg-[#F6F7F9] p-4">
+              <div class="flex items-center justify-between">
+                <span class="text-sm font-extrabold text-slate-900">${st.name}</span>
+                <span class="rounded-full bg-white px-2.5 py-0.5 text-xs font-bold text-[#1428A0] shadow-2xs">${pct}% ของเป้า</span>
+              </div>
+              <div class="mt-2 h-2 w-full overflow-hidden rounded-full bg-slate-200">
+                <div class="h-full rounded-full bg-gradient-to-r from-[#1428A0] to-[#0381FE]" style="width: ${pct}%"></div>
+              </div>
+              <div class="mt-2.5 flex flex-wrap items-center justify-between gap-1 text-xs">
+                <span class="text-slate-600">ทำได้: <strong class="text-slate-900">${formatTHB(st.currentSales)}</strong> / ${formatTHB(st.monthlyTarget)}</span>
+                <span class="font-bold text-emerald-700">ค่าคอม: ${formatTHB(st.commission)}</span>
+              </div>
+            </div>
+          `;
+        })
+        .join('');
+
+      // Product Dropdown
+      const prodSelect = document.getElementById('saleProductSelect');
+      const prevProd = prodSelect.value;
+      prodSelect.innerHTML = state.products
+        .map(
+          (p) =>
+            `<option value="${p.id}" ${p.stockQty === 0 ? 'disabled' : ''}>[${p.category}] ${p.model} (${p.capacity}) - เหลือ ${p.stockQty}</option>`
+        )
+        .join('');
+      if (prevProd && state.products.some((p) => p.id === prevProd)) prodSelect.value = prevProd;
+
+      // Filter Bar & Inventory List
+      const lowCount = state.products.filter((p) => p.stockQty < 5).length;
+      document.getElementById('lowStockBadge').innerHTML = `<i data-lucide="alert-triangle" class="h-3.5 w-3.5"></i><span>ใกล้หมด ${lowCount} รายการ</span>`;
+
+      const filters = [
+        { key: 'ALL', label: 'ทั้งหมด' },
+        { key: 'LOW_STOCK', label: `ใกล้หมด (< 5)` },
+        { key: 'S series', label: 'S series' },
+        { key: 'Z series', label: 'Z series' },
+        { key: 'A series', label: 'A series' },
+        { key: 'Tab', label: 'Tab' },
+        { key: 'Wearable', label: 'Wearable' },
+      ];
+
+      document.getElementById('categoryFilterBar').innerHTML = filters
+        .map(
+          (f) => `
+          <button type="button" onclick="setCategoryFilter('${f.key}')"
+            class="rounded-full px-3 py-1 text-xs font-bold transition ${
+              state.categoryFilter === f.key ? 'bg-[#1428A0] text-white' : 'bg-[#F6F7F9] text-slate-600 hover:bg-slate-200/70'
+            }">${f.label}</button>
+        `
+        )
+        .join('');
+
+      const list = state.products.filter((p) => {
+        if (state.categoryFilter === 'ALL') return true;
+        if (state.categoryFilter === 'LOW_STOCK') return p.stockQty < 5;
+        return p.category === state.categoryFilter;
+      });
+
+      document.getElementById('inventoryList').innerHTML = list
+        .map((item) => {
+          const isLow = item.stockQty < 5;
+          return `
+            <div class="flex items-center justify-between gap-2 rounded-2xl px-3 py-2.5 ${isLow ? 'my-1 bg-red-50' : 'hover:bg-slate-50'}">
+              <div>
+                <div class="flex flex-wrap items-center gap-1.5">
+                  <span class="rounded-full bg-slate-200/80 px-2 py-0.5 text-[10px] font-bold text-slate-700">${item.category}</span>
+                  <span class="text-sm font-bold ${isLow ? 'text-red-950' : 'text-slate-900'}">${item.model}</span>
+                  <span class="rounded-md bg-slate-100 px-1.5 py-0.5 text-[11px] font-medium text-slate-500">${item.capacity}</span>
+                </div>
+                <p class="mt-0.5 text-xs text-slate-500">
+                  ราคา <strong>${formatTHB(item.price)}</strong> • ค่าคอม <span class="font-semibold text-emerald-700">+${formatTHB(item.commission)}</span>
+                </p>
+              </div>
+
+              <div class="flex items-center gap-1.5">
+                <span class="rounded-full px-2.5 py-1 text-xs font-bold tabular-nums ${isLow ? 'bg-red-600 text-white' : 'bg-emerald-100 text-emerald-800'}">
+                  เหลือ ${item.stockQty}
+                </span>
+                <button type="button" onclick="quickRestock('${item.id}', 5)" title="เพิ่มสต๊อก 5 ชิ้น"
+                  class="inline-flex items-center rounded-full border border-slate-200 bg-white px-2.5 py-1 text-xs font-bold text-slate-700 transition hover:border-[#0381FE] hover:text-[#0381FE]">
+                  +5
+                </button>
+              </div>
+            </div>
+          `;
+        })
+        .join('');
+
+      saveStateToLocalStorage();
+      updateQuickPreview();
+      lucide.createIcons();
+    }
+
+    function setCategoryFilter(cat) {
+      state.categoryFilter = cat;
+      renderAll();
+    }
+
+    // Load saved LocalStorage state (Login screen still appears every time on page load)
+    loadStateFromLocalStorage();
+    lucide.createIcons();
+  </script>
+</body>
+</html>
